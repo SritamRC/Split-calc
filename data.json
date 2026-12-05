@@ -49,19 +49,6 @@
       ]
     },
     {
-      "id": "e_1795612722301",
-      "title": "Jaipur car",
-      "amount": 1500,
-      "payerId": "p_1792824042020",
-      "splitType": "per_capita",
-      "involvedIds": [
-        "p_1792824016603",
-        "p_1792824026718",
-        "p_1792824035834",
-        "p_1792824042020"
-      ]
-    },
-    {
       "id": "e_1795923010012",
       "title": "On the way to Jaipur kachori and tea",
       "amount": 275,
@@ -137,17 +124,6 @@
         "p_1792824026718",
         "p_1792824035834",
         "p_1792824042020"
-      ]
-    },
-    {
-      "id": "e_1795923185001",
-      "title": "Jaipur traveller",
-      "amount": 8400,
-      "payerId": "p_1792824026718",
-      "splitType": "per_capita",
-      "involvedIds": [
-        "p_1792824016603",
-        "p_1792824026718"
       ]
     },
     {
