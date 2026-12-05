@@ -355,6 +355,14 @@
       "amount": 28000,
       "date": "2026-11-22",
       "note": "advance payment"
+    },
+    {
+      "id": "pay_1796451532748",
+      "fromId": "p_1792824016603",
+      "toId": "p_1792824026718",
+      "amount": 10000,
+      "date": "2026-12-01",
+      "note": "last payment"
     }
   ]
 }
