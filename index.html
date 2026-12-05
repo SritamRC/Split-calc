@@ -121,23 +121,28 @@
         <section class="lg:col-span-8 space-y-6">
             <div class="flex border-b border-slate-200 bg-white rounded-xl p-1.5 shadow-sm border">
                 <button id="tabExpensesBtn" class="flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 bg-brand-600 text-white shadow-sm">
-                    <i data-lucide="file-text" class="w-4 h-4"></i> Expenses Log
+                    <i data-lucide="file-text" class="w-4 h-4"></i> Expenses & Payments Log
                 </button>
                 <button id="tabSettlementsBtn" class="flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
                     <i data-lucide="arrow-right-left" class="w-4 h-4"></i> Settlement Plan ("Who Owes Whom")
                 </button>
             </div>
 
-            <!-- TAB 1: EXPENSES -->
+            <!-- TAB 1: EXPENSES & RECORDED PAYMENTS -->
             <div id="tabExpensesContent" class="space-y-4">
-                <div class="flex justify-between items-center">
+                <div class="flex flex-wrap justify-between items-center gap-2">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Expenses</h2>
-                        <p class="text-xs text-slate-500">Breakdown of bills and per-capita weights</p>
+                        <h2 class="text-lg font-bold text-slate-900">Activity Log</h2>
+                        <p class="text-xs text-slate-500">Group bills and direct settlement payments</p>
                     </div>
-                    <button id="openAddExpenseModal" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Expense
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="openRecordPaymentModal" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="hand-coins" class="w-4 h-4"></i> Record Settlement
+                        </button>
+                        <button id="openAddExpenseModal" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add Expense
+                        </button>
+                    </div>
                 </div>
                 <div id="expensesContainer" class="space-y-3"></div>
             </div>
@@ -152,13 +157,18 @@
                 </div>
 
                 <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                    <div class="flex justify-between items-center mb-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                         <h3 class="text-sm font-bold text-slate-900 flex items-center">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 mr-2 text-brand-600"></i> Optimal Settlement Plan
+                            <i data-lucide="check-circle-2" class="w-4 h-4 mr-2 text-brand-600"></i> Remaining Settlement Plan
                         </h3>
-                        <button id="copySettlementBtn" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                            <i data-lucide="copy" class="w-3.5 h-3.5 mr-1.5"></i> Copy Plan
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button id="openRecordPaymentModalTab2" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
+                                <i data-lucide="hand-coins" class="w-3.5 h-3.5 mr-1.5"></i> Record Payment
+                            </button>
+                            <button id="copySettlementBtn" class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5 mr-1.5"></i> Copy Plan
+                            </button>
+                        </div>
                     </div>
                     <div id="settlementsList" class="space-y-3"></div>
                 </div>
@@ -261,6 +271,43 @@
         </div>
     </div>
 
+    <!-- MODAL: RECORD SETTLEMENT PAYMENT -->
+    <div id="settlementModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="settlementModalTitle" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="hand-coins" class="w-5 h-5 text-indigo-600"></i> Record Settlement Payment
+                </h3>
+                <button class="closeModalBtn text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="settlementForm" class="space-y-4">
+                <input type="hidden" id="settlementId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Who Paid (Sender)</label>
+                        <select id="settlementFrom" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Paid To (Receiver)</label>
+                        <select id="settlementTo" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Amount Paid (₹)</label>
+                    <input type="number" id="settlementAmount" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Note (Optional)</label>
+                    <input type="text" id="settlementNote" placeholder="e.g., Partial UPI transfer" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="closeModalBtn px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Save Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- HIDDEN PDF REPORT CONTAINER -->
     <div class="hidden">
         <div id="pdfReportContainer" class="p-8 max-w-4xl bg-white text-slate-800">
@@ -282,12 +329,26 @@
             </div>
 
             <div class="mb-4">
-                <h2 class="text-sm font-bold border-b pb-1 mb-2">2. Net Balances</h2>
+                <h2 class="text-sm font-bold border-b pb-1 mb-2">2. Recorded Settlement Payments</h2>
+                <table class="w-full text-xs text-left">
+                    <thead>
+                        <tr class="bg-slate-100">
+                            <th class="p-2">Transfer</th>
+                            <th class="p-2">Note</th>
+                            <th class="p-2 text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdfRecordedPaymentsList"></tbody>
+                </table>
+            </div>
+
+            <div class="mb-4">
+                <h2 class="text-sm font-bold border-b pb-1 mb-2">3. Net Balances</h2>
                 <div id="pdfBalancesList" class="space-y-1 text-xs"></div>
             </div>
 
             <div>
-                <h2 class="text-sm font-bold border-b pb-1 mb-2">3. Recommended Settlement Transfers</h2>
+                <h2 class="text-sm font-bold border-b pb-1 mb-2">4. Remaining Settlement Transfers</h2>
                 <div id="pdfSettlementsList" class="space-y-1 text-xs"></div>
             </div>
         </div>
@@ -334,8 +395,10 @@
             tabSettlementsContent: document.getElementById('tabSettlementsContent'),
             personModal: document.getElementById('personModal'),
             expenseModal: document.getElementById('expenseModal'),
+            settlementModal: document.getElementById('settlementModal'),
             personForm: document.getElementById('personForm'),
             expenseForm: document.getElementById('expenseForm'),
+            settlementForm: document.getElementById('settlementForm'),
             personId: document.getElementById('personId'),
             personName: document.getElementById('personName'),
             personCount: document.getElementById('personCount'),
@@ -344,8 +407,15 @@
             expenseAmount: document.getElementById('expenseAmount'),
             expensePayer: document.getElementById('expensePayer'),
             involvedParticipantsList: document.getElementById('involvedParticipantsList'),
+            settlementId: document.getElementById('settlementId'),
+            settlementFrom: document.getElementById('settlementFrom'),
+            settlementTo: document.getElementById('settlementTo'),
+            settlementAmount: document.getElementById('settlementAmount'),
+            settlementNote: document.getElementById('settlementNote'),
             openAddPersonModal: document.getElementById('openAddPersonModal'),
             openAddExpenseModal: document.getElementById('openAddExpenseModal'),
+            openRecordPaymentModal: document.getElementById('openRecordPaymentModal'),
+            openRecordPaymentModalTab2: document.getElementById('openRecordPaymentModalTab2'),
             copySettlementBtn: document.getElementById('copySettlementBtn'),
             exportPdfBtn: document.getElementById('exportPdfBtn')
         };
@@ -416,7 +486,6 @@
                 const url = `https://api.github.com/repos/${config.owner}/${config.repo}/contents/${config.path}`;
                 const payloadData = JSON.stringify({ participants: state.participants, expenses: state.expenses }, null, 2);
                 
-                // Safe UTF-8 Base64 Encoding
                 const bytes = new TextEncoder().encode(payloadData);
                 let binary = '';
                 for (let i = 0; i < bytes.byteLength; i++) {
@@ -462,11 +531,14 @@
             elements.tabSettlementsBtn.addEventListener('click', () => switchTab('settlements'));
             elements.openAddPersonModal.addEventListener('click', () => openPersonModal());
             elements.openAddExpenseModal.addEventListener('click', () => openExpenseModal());
+            elements.openRecordPaymentModal.addEventListener('click', () => openSettlementModal());
+            elements.openRecordPaymentModalTab2.addEventListener('click', () => openSettlementModal());
 
             document.querySelectorAll('.closeModalBtn').forEach(b => b.addEventListener('click', () => {
                 elements.configModal.classList.add('hidden');
                 elements.personModal.classList.add('hidden');
                 elements.expenseModal.classList.add('hidden');
+                elements.settlementModal.classList.add('hidden');
             }));
 
             elements.configForm.addEventListener('submit', async (e) => {
@@ -518,11 +590,45 @@
 
                 if (id) {
                     const idx = state.expenses.findIndex(ex => ex.id === id);
-                    if (idx !== -1) state.expenses[idx] = { ...state.expenses[idx], title, amount, payerId, involvedIds };
+                    if (idx !== -1) state.expenses[idx] = { ...state.expenses[idx], type: 'expense', title, amount, payerId, involvedIds };
                 } else {
-                    state.expenses.push({ id: 'e_' + Date.now(), title, amount, payerId, splitType: 'per_capita', involvedIds });
+                    state.expenses.push({ id: 'e_' + Date.now(), type: 'expense', title, amount, payerId, splitType: 'per_capita', involvedIds });
                 }
                 elements.expenseModal.classList.add('hidden');
+                render();
+                await saveToGitHub();
+            });
+
+            elements.settlementForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = elements.settlementId.value;
+                const fromId = elements.settlementFrom.value;
+                const toId = elements.settlementTo.value;
+                const amount = parseFloat(elements.settlementAmount.value);
+                const note = elements.settlementNote.value.trim();
+
+                if (fromId === toId) {
+                    showToast('Sender and receiver cannot be the same person!', 'error');
+                    return;
+                }
+
+                const entry = {
+                    id: id || 's_' + Date.now(),
+                    type: 'settlement',
+                    title: note || 'Settlement Payment',
+                    amount,
+                    payerId: fromId,
+                    receiverId: toId
+                };
+
+                if (id) {
+                    const idx = state.expenses.findIndex(ex => ex.id === id);
+                    if (idx !== -1) state.expenses[idx] = entry;
+                } else {
+                    state.expenses.push(entry);
+                }
+
+                elements.settlementModal.classList.add('hidden');
                 render();
                 await saveToGitHub();
             });
@@ -532,13 +638,13 @@
             if (tab === 'expenses') {
                 elements.tabExpensesContent.classList.remove('hidden');
                 elements.tabSettlementsContent.classList.add('hidden');
-                elements.tabExpensesBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow-sm";
-                elements.tabSettlementsBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100";
+                elements.tabExpensesBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 bg-brand-600 text-white shadow-sm";
+                elements.tabSettlementsBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100";
             } else {
                 elements.tabExpensesContent.classList.add('hidden');
                 elements.tabSettlementsContent.classList.remove('hidden');
-                elements.tabSettlementsBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-brand-600 text-white shadow-sm";
-                elements.tabExpensesBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100";
+                elements.tabSettlementsBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 bg-brand-600 text-white shadow-sm";
+                elements.tabExpensesBtn.className = "flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100";
             }
         }
 
@@ -551,265 +657,3 @@
                 elements.personCount.value = p.members;
                 document.getElementById('personModalTitle').innerText = 'Edit Participant';
             } else {
-                elements.personId.value = '';
-                document.getElementById('personModalTitle').innerText = 'Add Family / Head';
-            }
-            elements.personModal.classList.remove('hidden');
-        }
-
-        function openExpenseModal(id = null) {
-            if (state.participants.length === 0) {
-                showToast('Add participants first!', 'error');
-                return;
-            }
-            elements.expenseForm.reset();
-            elements.expensePayer.innerHTML = state.participants.map(p => `<option value="${p.id}">${p.name} (${p.members} heads)</option>`).join('');
-            
-            if (id) {
-                const ex = state.expenses.find(x => x.id === id);
-                elements.expenseId.value = ex.id;
-                elements.expenseTitle.value = ex.title;
-                elements.expenseAmount.value = ex.amount;
-                elements.expensePayer.value = ex.payerId;
-                renderInvolved(ex.involvedIds);
-            } else {
-                elements.expenseId.value = '';
-                renderInvolved(state.participants.map(p => p.id));
-            }
-            elements.expenseModal.classList.remove('hidden');
-        }
-
-        function renderInvolved(selected = []) {
-            elements.involvedParticipantsList.innerHTML = state.participants.map(p => `
-                <label class="flex items-center justify-between p-2 rounded-lg hover:bg-white cursor-pointer text-xs">
-                    <div class="flex items-center gap-2">
-                        <input type="checkbox" value="${p.id}" ${selected.includes(p.id) ? 'checked' : ''} class="involvedCb rounded text-brand-600 w-4 h-4">
-                        <span class="font-medium text-slate-800">${p.name}</span>
-                    </div>
-                    <span class="text-[10px] font-bold bg-slate-200 px-2 py-0.5 rounded">${p.members} headcount</span>
-                </label>
-            `).join('');
-        }
-
-        async function deleteParticipant(id) {
-            state.participants = state.participants.filter(p => p.id !== id);
-            render();
-            await saveToGitHub();
-        }
-
-        async function deleteExpense(id) {
-            state.expenses = state.expenses.filter(e => e.id !== id);
-            render();
-            await saveToGitHub();
-        }
-
-        function calculateBalances() {
-            const balances = {};
-            state.participants.forEach(p => balances[p.id] = 0);
-            state.expenses.forEach(exp => {
-                const involved = state.participants.filter(p => exp.involvedIds.includes(p.id));
-                if (involved.length === 0) return;
-                balances[exp.payerId] += exp.amount;
-                const costPerHead = exp.amount / involved.reduce((s, p) => s + p.members, 0);
-                involved.forEach(p => balances[p.id] -= costPerHead * p.members);
-            });
-            return balances;
-        }
-
-        function simplifyDebts(balances) {
-            const debtors = [];
-            const creditors = [];
-
-            Object.keys(balances).forEach(id => {
-                const balance = balances[id];
-                const participant = state.participants.find(p => p.id === id);
-                if (!participant) return;
-
-                if (balance < -0.01) debtors.push({ id, name: participant.name, amount: -balance });
-                else if (balance > 0.01) creditors.push({ id, name: participant.name, amount: balance });
-            });
-
-            debtors.sort((a, b) => b.amount - a.amount);
-            creditors.sort((a, b) => b.amount - a.amount);
-
-            const transactions = [];
-            let i = 0, j = 0;
-
-            while (i < debtors.length && j < creditors.length) {
-                const debtor = debtors[i];
-                const creditor = creditors[j];
-                const minAmount = Math.min(debtor.amount, creditor.amount);
-
-                transactions.push({
-                    fromName: debtor.name,
-                    toName: creditor.name,
-                    amount: minAmount
-                });
-
-                debtor.amount -= minAmount;
-                creditor.amount -= minAmount;
-
-                if (debtor.amount < 0.01) i++;
-                if (creditor.amount < 0.01) j++;
-            }
-
-            return transactions;
-        }
-
-        function copySettlementPlan() {
-            const balances = calculateBalances();
-            const transactions = simplifyDebts(balances);
-            if (transactions.length === 0) {
-                showToast('Everyone is settled up!', 'info');
-                return;
-            }
-            let text = "📋 Settlement Plan:\n";
-            transactions.forEach(t => text += `• ${t.fromName} pays ${t.toName}: ₹${t.amount.toFixed(2)}\n`);
-            navigator.clipboard.writeText(text);
-            showToast('Settlement plan copied!', 'success');
-        }
-
-        function generatePdfReport() {
-            if (state.participants.length === 0) {
-                showToast('No data available to generate PDF!', 'error');
-                return;
-            }
-
-            const balances = calculateBalances();
-            const settlements = simplifyDebts(balances);
-
-            document.getElementById('pdfReportDate').innerText = "Generated on " + new Date().toLocaleDateString();
-
-            document.getElementById('pdfExpensesList').innerHTML = state.expenses.map(e => {
-                const payer = state.participants.find(p => p.id === e.payerId);
-                return `
-                    <tr class="border-b">
-                        <td class="p-2">${e.title}</td>
-                        <td class="p-2">${payer ? payer.name : 'Unknown'}</td>
-                        <td class="p-2 text-right font-bold">₹${e.amount.toFixed(2)}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            document.getElementById('pdfBalancesList').innerHTML = state.participants.map(p => `
-                <div class="flex justify-between border-b py-1">
-                    <span>${p.name}</span>
-                    <span class="font-bold ${balances[p.id] >= 0 ? 'text-emerald-600' : 'text-rose-600'}">₹${balances[p.id].toFixed(2)}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('pdfSettlementsList').innerHTML = settlements.length > 0 ? settlements.map(s => `
-                <div class="p-2 bg-slate-50 border rounded flex justify-between">
-                    <span><strong>${s.fromName}</strong> pays <strong>${s.toName}</strong></span>
-                    <span class="font-bold">₹${s.amount.toFixed(2)}</span>
-                </div>
-            `).join('') : '<div class="p-2 bg-slate-50 text-slate-500">Everyone is completely settled!</div>';
-
-            const pdfContainer = document.getElementById('pdfReportContainer');
-            pdfContainer.parentElement.classList.remove('hidden');
-
-            const opt = {
-                margin: 0.5,
-                filename: `expense_report_${Date.now()}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-            };
-
-            showToast('Generating PDF...', 'info');
-
-            html2pdf().set(opt).from(pdfContainer).save().then(() => {
-                pdfContainer.parentElement.classList.add('hidden');
-                showToast('PDF downloaded successfully!', 'success');
-            }).catch(err => {
-                pdfContainer.parentElement.classList.add('hidden');
-                console.error("PDF error:", err);
-                showToast('Failed to generate PDF.', 'error');
-            });
-        }
-
-        function render() {
-            elements.statHeadsCount.innerText = state.participants.length;
-            elements.statTotalHeadcount.innerText = state.participants.reduce((s, p) => s + p.members, 0);
-            const totalSpent = state.expenses.reduce((s, e) => s + e.amount, 0);
-            elements.statTotalSpent.innerText = `₹${totalSpent.toFixed(2)}`;
-            elements.statExpenseCount.innerText = state.expenses.length;
-
-            elements.participantsList.innerHTML = state.participants.map(p => `
-                <div class="flex items-center justify-between p-3 bg-slate-50 border rounded-xl">
-                    <div>
-                        <div class="font-bold text-xs">${p.name}</div>
-                        <div class="text-[11px] text-slate-500">${p.members} headcount</div>
-                    </div>
-                    <div class="flex gap-1">
-                        <button onclick="openPersonModal('${p.id}')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                        <button onclick="deleteParticipant('${p.id}')" class="p-1 text-slate-400 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                </div>
-            `).join('');
-
-            elements.expensesContainer.innerHTML = state.expenses.map(e => {
-                const payer = state.participants.find(p => p.id === e.payerId);
-                return `
-                    <div class="bg-white p-4 border rounded-2xl shadow-sm flex justify-between items-center">
-                        <div>
-                            <h3 class="font-bold text-sm">${e.title}</h3>
-                            <p class="text-xs text-slate-500">Paid by ${payer ? payer.name : 'Unknown'}</p>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-extrabold text-sm">₹${e.amount.toFixed(2)}</span>
-                            <button onclick="deleteExpense('${e.id}')" class="p-1 text-slate-400 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const balances = calculateBalances();
-            elements.netBalancesList.innerHTML = state.participants.map(p => `
-                <div class="p-3 border rounded-xl flex justify-between items-center bg-slate-50">
-                    <span class="font-bold text-xs text-slate-800">${p.name}</span>
-                    <span class="text-xs font-bold ${balances[p.id] >= 0 ? 'text-emerald-600' : 'text-rose-600'}">₹${balances[p.id].toFixed(2)}</span>
-                </div>
-            `).join('');
-
-            const settlements = simplifyDebts(balances);
-            if (settlements.length === 0) {
-                elements.settlementsList.innerHTML = `
-                    <div class="text-center py-6 text-slate-400 text-xs">
-                        Everyone is completely settled up!
-                    </div>`;
-            } else {
-                elements.settlementsList.innerHTML = settlements.map(s => `
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between">
-                        <div class="text-xs text-slate-800">
-                            <span class="font-bold text-slate-900">${s.fromName}</span> pays <span class="font-bold text-slate-900">${s.toName}</span>
-                        </div>
-                        <span class="text-base font-extrabold text-brand-700">₹${s.amount.toFixed(2)}</span>
-                    </div>
-                `).join('');
-            }
-
-            initIcons();
-        }
-
-        function initIcons() { 
-            try {
-                if (window.lucide) lucide.createIcons(); 
-            } catch(e) {
-                console.warn("Icon rendering skipped", e);
-            }
-        }
-
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const t = document.createElement('div');
-            t.className = `px-4 py-2.5 rounded-xl shadow-lg bg-slate-900 text-white text-xs font-semibold`;
-            t.innerText = msg;
-            container.appendChild(t);
-            setTimeout(() => t.remove(), 3000);
-        }
-    </script>
-</body>
-</html>
-
-```
